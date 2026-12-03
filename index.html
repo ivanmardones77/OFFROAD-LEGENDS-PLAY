@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SUPER OFF ROAD LEGENDS</title>
+  <script type="module" crossorigin src="/assets/index-7J8AWpq5.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-C4AvqErh.css">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="theme-color" content="#101820">
+</head>
+<body>
+
+<div id="boot-status" role="status"><div class="boot-brand"><span>SUPER OFF ROAD</span><strong>LEGENDS</strong><small id="boot-message">INICIANDO MOTOR 3D</small><progress id="boot-progress" max="100" value="0"></progress></div></div>
+<div id="performance-loading" role="status" aria-live="polite" hidden><div class="boot-brand"><span>SUPER OFF ROAD</span><strong>LEGENDS</strong><small id="performance-stage">PREPARANDO CIRCUITO</small><progress id="performance-progress" max="100" value="0"></progress></div></div>
+<div id="game-container">
+  <div id="canvas-wrapper">
+    <!-- 3D WebGL Canvas injected here -->
+    <div id="three-mount" class="w-full h-full"></div>
+
+    <aside id="review-toolbar" class="review-toolbar" hidden><strong>ART REVIEW · V19.11 CINEMA</strong><small>Escena fija, render real. No guarda progreso.</small><label for="review-track">Circuito</label><select id="review-track"></select><label for="review-weather">Clima</label><select id="review-weather"><option value="day">Día</option><option value="rain">Lluvia</option><option value="snow">Nieve</option><option value="sand">Arena</option><option value="night">Noche</option></select><button type="button" id="review-view">VISTA GENERAL / DETALLE</button><label for="review-sector">Sector de detalle</label><select id="review-sector"><option value="0">1 / 8</option><option value="1">2 / 8</option><option value="2">3 / 8</option><option value="3">4 / 8</option><option value="4">5 / 8</option><option value="5">6 / 8</option><option value="6">7 / 8</option><option value="7">8 / 8</option></select><label for="review-landmark">Punto de interés</label><select id="review-landmark"><option value="">Sector normal</option></select><button type="button" id="review-scenic">ENTORNO: ENCUADRE</button><button type="button" id="review-cinematic">ATMÓSFERA: V19.4</button><button type="button" id="review-architecture">DETALLE POI: V19.5</button><label for="review-damage">Estado visual</label><select id="review-damage"><option value="pristine">Intactos</option><option value="worn">Desgastados</option><option value="critical">Daños críticos</option></select><button type="button" id="review-freeze">CONGELAR EFECTOS</button><button type="button" id="review-capture">CAPTURA PNG</button><button type="button" id="review-report">DIAGNÓSTICO JSON</button><button type="button" id="review-lighting" hidden data-dev-only>LIGHT LAB</button><button type="button" id="review-exit">SALIR</button><small id="review-status" role="status">Listo para revisar</small></aside>
+    <!-- Debug Overlay Canvas (F3) -->
+    <canvas id="debug-canvas" class="absolute inset-0 pointer-events-none hidden z-20"></canvas>
+
+    <!-- IN-GAME COMPACT ARCADE HUD -->
+    <div id="race-hud" class="hidden absolute inset-0 pointer-events-none z-10 flex flex-col justify-between p-2 sm:p-4">
+      <!-- Top Row -->
+      <div class="flex flex-wrap items-start justify-between gap-2">
+        <div class="flex items-center gap-2.5 bg-slate-950/80 border border-amber-500/40 rounded-xl px-3 py-1.5 backdrop-blur-sm shadow-lg">
+          <div class="flex items-center gap-1.5 bg-red-950/90 border border-red-500/70 px-2.5 py-0.5 rounded-lg">
+            <span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block shadow-[0_0_8px_#ef4444]"></span>
+            <span id="hud-p1-pos" class="font-arcade text-lg sm:text-xl font-black text-yellow-400">1º</span>
+          </div>
+          <div>
+            <div class="text-slate-400 text-[9px] uppercase leading-none">Vuelta</div>
+            <div id="hud-p1-lap" class="font-arcade font-bold text-white text-xs sm:text-sm">1 / 3</div>
+          </div>
+          <div id="hud-cash-panel" class="hidden sm:block border-l border-slate-700 pl-2.5">
+            <div class="text-slate-400 text-[9px] uppercase leading-none">Premio</div>
+            <div id="hud-money" class="font-arcade font-bold text-emerald-400 text-xs sm:text-sm">$0</div>
+          </div>
+          <div id="hud-standings" class="hidden md:flex items-center gap-1 border-l border-slate-700 pl-2.5"></div>
+          <div class="flex items-center gap-1 border-l border-slate-700 pl-2">
+            <button id="btn-hud-mute" class="pointer-events-auto arcade-btn-secondary px-2 py-1 rounded-lg text-xs font-bold text-slate-200 hover:text-white" title="Audio" aria-label="Silenciar audio" aria-pressed="false">🔊</button>
+            <button id="btn-quality" class="pointer-events-auto arcade-btn-secondary px-2 py-1 rounded-lg text-xs" title="Calidad gráfica" aria-label="Cambiar calidad gráfica">HQ</button><button id="btn-hud-pause" aria-label="Pausar carrera" class="pointer-events-auto arcade-btn-secondary px-2 py-1 rounded-lg text-[11px] font-bold text-slate-200 hover:text-white">II</button>
+          </div>
+        </div>
+
+        <!-- Top-Right Telemetry Panel -->
+        <div class="bg-slate-950/80 border border-amber-500/40 rounded-xl px-3.5 py-1.5 backdrop-blur-sm shadow-lg text-right min-w-[175px]">
+          <div id="hud-feedback" class="text-[10px] font-bold text-amber-300 tracking-wider"></div><div id="hud-weather" class="text-[9px] text-slate-400 uppercase tracking-widest"></div><div id="hud-track-name" class="text-[9px] font-bold uppercase tracking-widest text-amber-400">1. DIRT ARENA</div>
+          <div id="hud-sector" hidden class="text-[9px] text-slate-200 font-semibold leading-tight max-w-[190px] ml-auto"></div><div id="hud-expedition-cue" hidden class="text-[9px] text-cyan-300 font-bold uppercase"></div>
+          <div id="hud-timer" class="font-arcade text-base sm:text-lg font-black text-white tracking-wider leading-tight">00:00.00</div>
+          <div class="flex justify-between gap-3 text-[10px] text-slate-300 border-t border-slate-800 mt-0.5 pt-0.5">
+            <span>Vuelta:</span>
+            <span id="hud-lap-time" class="font-arcade text-amber-200">--:--.--</span>
+          </div>
+          <div class="flex justify-between gap-3 text-[10px] text-slate-300">
+            <span>Récord:</span>
+            <span id="hud-best-lap" class="font-arcade text-emerald-400">--:--.--</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Announcements -->
+      <div class="flex flex-col items-center justify-center my-auto pointer-events-none">
+        <div id="hud-countdown" class="hidden font-arcade text-6xl sm:text-8xl font-black text-yellow-400 drop-shadow-[0_6px_0_#991b1b] tracking-tighter">3</div>
+        <div id="hud-banner" class="hidden font-arcade text-2xl sm:text-4xl font-black text-yellow-300 bg-slate-950/85 border-2 border-yellow-400 px-6 py-2 rounded-xl shadow-2xl final-lap-anim uppercase tracking-widest">
+          ¡ÚLTIMA VUELTA!
+        </div>
+        <div id="hud-announcer" class="mt-2 text-xs sm:text-sm font-bold text-orange-200 bg-black/70 px-3 py-1 rounded-full opacity-0 transition-opacity duration-300">
+          ¡Arrancan los motores!
+        </div>
+      </div>
+
+      <!-- Always visible in mechanical race modes, including compact/mobile HUD. -->
+      <section id="hud-condition" class="damage-telemetry" hidden aria-label="Estado mecánico del vehículo">
+        <header><span>ESTADO DEL COCHE</span><strong id="hud-damage-status" data-level="good">OPERATIVO</strong></header>
+        <div class="damage-telemetry-body">
+          <svg viewBox="0 0 42 65" class="damage-car" role="img" aria-label="Estado individual de las ruedas y carrocería">
+            <path d="M14 5H28L31 16V52L28 60H14L11 52V16Z" data-body data-level="good" stroke="#d8e0e5" stroke-width="1"/>
+            <path d="M15 20H27V31H15Z M15 38H27V50H15Z" fill="#18252b" stroke="#b0bac1" stroke-width=".7"/>
+            <rect x="3" y="12" width="7" height="16" rx="2" data-wheel="2" data-level="good"/><rect x="32" y="12" width="7" height="16" rx="2" data-wheel="3" data-level="good"/>
+            <rect x="3" y="42" width="7" height="16" rx="2" data-wheel="0" data-level="good"/><rect x="32" y="42" width="7" height="16" rx="2" data-wheel="1" data-level="good"/>
+            <path d="M17 9L21 5L25 9" fill="none" stroke="white" stroke-width="1.3"/>
+          </svg>
+          <div class="damage-bars">
+            <div class="damage-row" data-part="0" data-level="good"><span>Motor</span><b>100%</b><i><em></em></i></div>
+            <div class="damage-row" data-part="1" data-level="good"><span>Ruedas</span><b>100%</b><i><em></em></i></div>
+            <div class="damage-row" data-part="2" data-level="good"><span>Suspensión</span><b>100%</b><i><em></em></i></div>
+          </div>
+        </div>
+        <div id="hud-damage-alert" class="damage-alert" role="status" aria-live="polite" hidden></div>
+      </section>
+      <!-- Bottom Row -->
+      <div class="flex items-end justify-between gap-2">
+        <!-- Bottom-Left Circular Minimap -->
+        <div id="hud-map-panel" class="hidden relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-stone-950/80 border-2 border-amber-500/60 shadow-2xl overflow-hidden flex items-center justify-center backdrop-blur-sm">
+          <canvas id="minimap-canvas" width="120" height="120" class="w-full h-full"></canvas>
+        </div>
+
+        <!-- Touch Controls for Mobile -->
+        <div id="touch-controls" class="touch-deck flex gap-2 pointer-events-auto pb-1">
+          <button id="touch-left" class="w-12 h-12 rounded-2xl bg-slate-900/80 border-2 border-slate-500 active:bg-orange-500 text-xl font-black flex items-center justify-center">◀</button>
+          <button id="touch-right" class="w-12 h-12 rounded-2xl bg-slate-900/80 border-2 border-slate-500 active:bg-orange-500 text-xl font-black flex items-center justify-center">▶</button>
+          <button id="touch-nitro" class="w-12 h-12 rounded-2xl bg-amber-600/85 border-2 border-yellow-300 active:bg-yellow-400 text-[10px] font-arcade font-black flex items-center justify-center">NITRO</button>
+          <button id="touch-brake" class="w-12 h-12 rounded-2xl bg-red-900/85 border-2 border-red-400 active:bg-red-600 text-[10px] font-bold flex items-center justify-center">FRENO</button>
+          <button id="touch-gas" class="w-14 h-14 rounded-2xl bg-emerald-600/85 border-2 border-emerald-300 active:bg-emerald-400 text-xs font-arcade font-black flex items-center justify-center">GAS</button>
+        </div>
+
+        <!-- Bottom-Right Circular Nitro & KPH Speedometer -->
+        <div class="flex items-end gap-2.5">
+          <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-slate-950/85 border-2 border-amber-400/70 shadow-xl flex flex-col items-center justify-center backdrop-blur-sm">
+            <svg viewBox="0 0 24 24" class="w-6 h-6 sm:w-7 sm:h-7 text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.9)]" fill="currentColor">
+              <path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/>
+            </svg>
+            <div id="hud-p1-nitro" class="flex gap-0.5 mt-1"></div>
+          </div>
+
+          <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-slate-950/90 border-2 border-slate-400/80 shadow-2xl flex flex-col items-center justify-center backdrop-blur-sm">
+            <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="6" stroke-dasharray="200 264" />
+              <circle id="hud-speed-arc" cx="50" cy="50" r="42" fill="none" stroke="#f59e0b" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 264" />
+            </svg>
+            <span id="hud-speed-kph" class="font-arcade text-lg sm:text-xl font-black text-white leading-none">000</span>
+            <span class="text-[9px] font-bold tracking-widest text-amber-400 uppercase mt-0.5">KPH</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN MENU OVERLAY -->
+    <div id="menu-main" class="absolute inset-0 z-30 flex items-center justify-center p-3 sm:p-6 bg-slate-950/65 backdrop-blur-[2px]">
+      <div class="arcade-panel legends-menu">
+        <header class="legends-header">
+          <div>
+            <div class="brand-kicker"><span></span> OFF-ROAD RACING / ARCADE SPIRIT</div>
+            <h1 class="legends-logo"><span>SUPER OFF ROAD</span><strong>LEGENDS<span class="logo-slash">//</span></strong></h1>
+          </div>
+          <div class="flex items-center gap-3 bg-slate-900/90 px-4 py-2 rounded-xl border border-slate-700">
+            <div>
+              <div class="text-[10px] text-slate-400 uppercase">Banco</div>
+              <div id="menu-bank" class="font-arcade text-xl font-bold text-emerald-400">$2,500</div>
+            </div>
+            <div class="h-8 w-[1px] bg-slate-700"></div>
+            <div>
+              <div class="text-[10px] text-slate-400 uppercase">Trofeos</div>
+              <div id="menu-trophies" class="font-arcade text-xl font-bold text-yellow-400">🏆 0</div>
+            </div>
+          </div>
+        </header>
+
+        <div class="legends-content">
+          <section class="legends-setup">
+            <label class="text-xs font-bold uppercase tracking-wider text-orange-400">01 / COMPETICIÓN</label>
+            <div class="grid grid-cols-2 gap-2" id="mode-selector">
+              <button data-mode="quick" class="mode-btn arcade-btn py-2 px-3 rounded-xl text-left">
+                <div class="font-arcade text-xs font-bold text-white">CARRERA RÁPIDA</div>
+                <div class="text-[10px] text-orange-100">Cuatro coches · vueltas configurables</div>
+              </button>
+              <button data-mode="championship" class="mode-btn arcade-btn-secondary py-2 px-3 rounded-xl text-left">
+                <div class="font-arcade text-xs font-bold text-yellow-300">CAMPEONATO</div>
+                <div class="text-[10px] text-slate-300">Copa de 12 Circuitos</div>
+              </button>
+              <button data-mode="timetrial" class="mode-btn arcade-btn-secondary py-2 px-3 rounded-xl text-left">
+                <div class="font-arcade text-xs font-bold text-cyan-300">CONTRARRELOJ</div>
+                <div class="text-[10px] text-slate-300">Récord de Vuelta</div>
+              </button>
+              <button data-mode="elimination" class="mode-btn arcade-btn-secondary py-2 px-3 rounded-xl text-left">
+                <div class="font-arcade text-xs font-bold text-red-400">SUPERVIVENCIA</div>
+                <div class="text-[10px] text-slate-300">Último eliminado/vuelta</div>
+              </button>
+              <button data-mode="multiplayer" class="mode-btn arcade-btn-secondary py-2 px-3 rounded-xl text-left">
+                <div class="font-arcade text-xs font-bold text-emerald-300">MULTIJUGADOR LOCAL</div>
+                <div class="text-[10px] text-slate-300">2–4 jugadores • misma pantalla</div>
+              </button>
+              <button data-mode="tour" class="mode-btn arcade-btn-secondary py-2 px-3 rounded-xl text-left col-span-2"><div class="font-arcade text-sm font-bold text-amber-300">ROAD TO LEGEND</div><div class="text-[10px] text-slate-300">12 eventos · 3 categorías · progreso persistente</div></button>
+              <button data-mode="expedition" class="mode-btn arcade-btn-secondary py-2 px-3 rounded-xl text-left col-span-2"><div class="font-arcade text-sm font-bold text-emerald-300">ADVENTURE EXPEDITION</div><div class="text-[10px] text-slate-300">12 eventos · taller y progresión persistente</div></button>
+              <button data-mode="training" class="mode-btn arcade-btn-secondary py-2 px-3 rounded-xl text-left">
+                <div class="font-arcade text-xs font-bold text-purple-300">ENTRENAMIENTO</div>
+                <div class="text-[10px] text-slate-300">Práctica libre + Nitro ∞</div>
+              </button>
+            </div>
+
+            <div class="race-options bg-slate-900/80 p-3 rounded-xl border border-slate-700/80 flex flex-col gap-2 text-xs"><div class="section-kicker">REGLAMENTO</div>
+              <div class="flex items-center justify-between">
+                <label for="opt-reverse" class="text-slate-300 font-semibold">Sentido inverso</label>
+                <label class="inline-flex items-center cursor-pointer">
+                  <input type="checkbox" id="opt-reverse" class="sr-only peer">
+                  <div class="w-10 h-5 bg-slate-700 rounded-full peer peer-checked:bg-orange-500 relative after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+                </label>
+              </div>
+              <div class="flex items-center justify-between">
+                <label for="opt-difficulty" class="text-slate-300 font-semibold">Dificultad IA</label>
+                <select id="opt-difficulty" class="bg-slate-800 border border-slate-600 rounded-lg px-2 py-1 text-white font-bold">
+                  <option value="rookie">Novato</option>
+                  <option value="pro" selected>Profesional</option>
+                  <option value="legend">Leyenda Arcade</option>
+                </select>
+              </div>
+              <div class="flex items-center justify-between"><label for="opt-weather" class="text-slate-300 font-semibold">Condiciones</label><select id="opt-weather" class="bg-slate-800 border border-slate-600 rounded-lg px-2 py-1 text-white font-bold"><option value="day">Sol</option><option value="night">Nocturna</option><option value="rain">Lluvia</option><option value="snow">Nieve</option><option value="sand">Tormenta de arena</option><option value="dynamic">Dinámico · World Tour</option></select></div>
+              <div class="flex items-center justify-between">
+                <label for="opt-laps" class="text-slate-300 font-semibold">Vueltas</label>
+                <select id="opt-laps" class="bg-slate-800 border border-slate-600 rounded-lg px-2 py-1 text-white font-bold">
+                  <option value="3" selected>3 Vueltas (Objetivo)</option>
+                  <option value="4">4 Vueltas</option>
+                  <option value="6">6 Vueltas</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="local-options" class="hidden bg-slate-900 p-2 rounded text-xs">Jugadores locales: <select id="local-count" aria-label="Jugadores locales" class="bg-slate-800 p-1 rounded"><option>2</option><option>3</option><option>4</option></select><div>J3: IJKL + U · J4: TFGH + Y. Mandos 1–4 compatibles.</div></div><div class="bg-slate-950/70 p-2.5 rounded-xl border border-slate-800 text-[11px] text-slate-300 leading-relaxed">
+              <div class="font-bold text-yellow-400 mb-0.5">CONTROLES Y REGLAS:</div>
+              <div><span class="text-red-400 font-bold">P1:</span> WASD (Flechas en solitario) • <span class="text-amber-400 font-bold">ESPACIO:</span> Nitro</div>
+              <div><span class="text-yellow-300 font-bold">P2 (2J):</span> Flechas • <span class="text-amber-400 font-bold">SHIFT DER./ENTER:</span> Nitro • <span class="text-slate-400"><span data-dev-only>F3: Diagnóstico • </span>R: recuperar</span></div>
+            </div>
+          </section>
+
+          <section class="legends-circuits">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold uppercase tracking-wider text-orange-400">02 / CIRCUITOS</label>
+              <span id="selected-track-record" class="text-[11px] text-cyan-400 font-arcade">Récord: --:--.--</span>
+            </div>
+            <div class="track-preview"><canvas id="menu-track-preview" width="640" height="360" aria-label="Vista previa tridimensional del circuito"></canvas><div class="preview-tag"><span></span> <b id="preview-status">VISTA 3D</b></div><div class="preview-caption"><strong id="menu-track-title">DIRT ARENA</strong><span id="menu-track-description"></span></div></div>
+            <section id="tour-panel" class="hidden tour-panel"><div class="tour-heading"><span id="tour-heading-name">ROAD TO LEGEND</span><strong id="tour-progress"></strong></div><div class="tour-progress"><div id="tour-progress-bar"></div></div><div id="tour-current"></div><label class="tour-team-label">Equipo <select id="tour-team"></select></label><div id="tour-team-goal"></div><div id="tour-events"></div></section><div id="track-family" class="track-family" role="group" aria-label="Tipo de circuito"><button type="button" data-family="all" aria-pressed="true">TODOS</button><button type="button" data-family="classic" aria-pressed="false">CLASSIC ARENA</button><button type="button" data-family="adventure" aria-pressed="false">ADVENTURE RACING</button></div><div id="track-grid" class="grid grid-cols-2 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1"></div><details class="career-panel"><summary>CONTRATOS Y LICENCIA · <span id="career-license"></span></summary><div id="career-contracts"></div></details>
+          </section>
+        </div>
+
+        <footer class="legends-footer"><div id="race-summary" class="race-summary" aria-live="polite"></div><div class="legends-actions">
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-open-garage" class="arcade-btn-blue px-4 py-2.5 rounded-xl font-arcade text-xs sm:text-sm font-bold text-white flex items-center gap-2">
+              TALLER & VEHÍCULOS
+            </button>
+            <button id="btn-open-editor" class="arcade-btn-secondary px-4 py-2.5 rounded-xl font-arcade text-xs sm:text-sm font-bold text-amber-300 flex items-center gap-2">
+              EDITOR DE CIRCUITOS
+            </button><button id="btn-menu-lighting" hidden data-dev-only class="arcade-btn-secondary px-4 py-2.5 font-bold text-xs" type="button">LUZ / F7</button><button id="btn-ui-settings" class="arcade-btn-secondary px-4 py-2.5 font-bold text-xs" type="button">AJUSTES</button>
+          </div>
+          <button id="btn-start-race" class="arcade-btn-green px-7 py-3 rounded-xl font-arcade text-base sm:text-lg font-black text-white tracking-wider flex items-center gap-2">
+            ENTRAR EN PISTA →
+          </button>
+        </div></footer>
+      </div>
+    </div>
+    <dialog id="ui-settings" class="legends-settings" aria-labelledby="settings-title"><form method="dialog"><div class="section-kicker">LEGENDS / PREFERENCIAS</div><h2 id="settings-title">AJUSTES</h2><label>Calidad gráfica<select id="settings-quality"><option value="0">Baja</option><option value="1">Media</option><option value="2">Alta</option><option value="3">ULTRA · máximo detalle</option><option value="4">CINEMA · capturas</option></select></label><label>Cámara (F4)<select id="settings-camera"><option value="diorama">Diorama · más volumen</option><option value="classic">Clásica · más cenital</option></select></label><label>Audio<select id="settings-audio"><option value="on">Activado</option><option value="off">Silenciado</option></select></label><label>HUD<select id="settings-hud"><option value="full">Completo</option><option value="compact">Compacto</option></select></label><label>Movimiento de interfaz<select id="settings-motion"><option value="system">Según sistema</option><option value="reduce">Reducido</option><option value="full">Completo</option></select></label><p>El movimiento reducido también evita el recorrido de cámara de la salida. Los ajustes se guardan en este navegador. La resolución del terreno cambia al cargar el siguiente circuito o iniciar una carrera. CINEMA requiere más memoria gráfica. Los perfiles de iluminacion se aplican automaticamente por circuito y clima.</p><button class="arcade-btn" value="close">VOLVER</button></form></dialog>
+
+    <aside id="lighting-lab" hidden class="lighting-lab" aria-label="Laboratorio de iluminacion"><header><div class="section-kicker">LEGENDS / ART DIRECTION</div><h2>LIGHT LAB</h2><button type="button" data-lab-close aria-label="Cerrar laboratorio">×</button></header><p>Render real · ajustes visuales sin alterar las físicas. F7 para cerrar.</p><select data-lab-preset aria-label="Preset de iluminación"><option value="">Seleccionar preset…</option><option value="factory">Perfil de fábrica V13.8</option><option value="original">Multiplicadores neutros</option><option value="cinematic">Cinemático</option><option value="golden">Golden hour · Diorama</option><option value="studio">Estudio</option><option value="diagnostic">Diagnóstico de sombras</option></select><div data-lab-controls class="lighting-sliders"></div><label class="lighting-check"><input type="checkbox" data-lab-shadows> Sombras proyectadas (MID o superior)</label><div class="lighting-actions"><button type="button" data-lab-compare aria-pressed="false">A · MOSTRAR FABRICA</button><button type="button" data-lab-reset>RESTABLECER</button><button type="button" data-lab-capture>CAPTURA PNG</button><button type="button" data-lab-export>EXPORTAR PERFIL</button><button type="button" data-lab-import>IMPORTAR PERFIL</button><input type="file" data-lab-file accept=".json,application/json" hidden></div><p data-lab-status role="status">Modo desarrollador. Los perfiles de prueba no afectan al juego normal. GTAO y bloom requieren HQ.</p></aside>
+    <!-- GARAGE OVERLAY -->
+    <div id="menu-garage" class="hidden absolute inset-0 z-30 flex items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-sm">
+      <div class="arcade-panel w-full max-w-4xl p-4 sm:p-6 flex flex-col gap-4 max-h-[94vh] overflow-y-auto">
+        <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+          <div>
+            <h2 class="font-arcade text-2xl sm:text-3xl font-black text-yellow-400">VEHICLE FACTORY</h2>
+            <p class="text-xs text-slate-300">Mejora piezas reales, desbloquea modelos 3D y personaliza tu carrocería</p>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] text-slate-400 uppercase">Presupuesto Disponible</div>
+            <div id="garage-money" class="font-arcade text-2xl font-black text-emerald-400">$2,500</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <div class="md:col-span-6 flex flex-col gap-2">
+            <div class="text-xs font-bold uppercase text-orange-400">Modelos de Vehículo 3D</div>
+            <div class="garage-stage"><div id="garage-preview" style="height:clamp(240px,36vh,380px);overflow:hidden;background:#15191c"></div><div id="garage-preview-status" class="garage-caption">VISOR 3D</div></div><div id="garage-inspection" class="garage-inspection" aria-label="Inspeccion de vehiculo"><button data-view="overview" aria-pressed="true">GENERAL</button><button data-view="engine" aria-pressed="false">MOTOR</button><button data-view="suspension" aria-pressed="false">SUSPENSION</button><button data-view="body" aria-pressed="false">CARROCERIA</button></div><section class="factory-panel"><div class="factory-kicker">DIAGNOSTICO LOCALIZADO</div><div id="garage-fault-summary" role="status" class="garage-fault-summary"></div><div class="garage-caption">NEUMATICO / AMORTIGUADOR · pulsa para inspeccionar</div><div id="garage-diagnostics" class="garage-diagnostics"></div><div id="garage-panels" class="garage-caption"></div></section><div id="vehicle-list" class="grid grid-cols-2 gap-2"></div>
+            <div class="mt-2 bg-slate-900/90 p-3 rounded-xl border border-slate-700">
+              <div class="text-xs font-bold text-slate-300 mb-2">Pintura de Competición (Jugador 1):</div>
+              <label class="tour-team-label">Equipo de competición <select id="garage-team"></select></label><div id="color-swatches" class="flex flex-wrap gap-2"></div><div class="flex items-center gap-2 mt-3 text-xs">Dorsal <input type="number" id="garage-number" min="1" max="99" value="7" class="bg-slate-800 border border-slate-600 rounded p-1 w-16"/> Vinilo <select id="garage-livery" class="bg-slate-800 border border-slate-600 rounded p-1"><option value="stripe">Clásico</option><option value="rally">Rally</option><option value="factory">Factory</option></select></div>
+            </div>
+          </div>
+
+          <div class="md:col-span-6 flex flex-col gap-2">
+            <div class="text-xs font-bold uppercase text-orange-400">Mejoras Mecánicas (Nivel 1 - 5)</div>
+            <section class="factory-panel"><div class="factory-kicker">TALLER / ESTADO MECANICO</div><div id="workshop-condition" class="font-arcade text-2xl font-bold text-cyan-300">100%</div><div id="workshop-parts" class="flex flex-col gap-2"></div><button id="workshop-full" class="arcade-btn-blue px-2 py-2 rounded text-xs font-bold">REPARACION COMPLETA</button><p class="factory-note">Los golpes y aterrizajes fuertes provocan pinchazos, daños localizados y piezas sueltas. Las cajas azules restauran mecanica y carroceria. Nunca es obligatorio pagar para competir. Entrenamiento y contrarreloj sin desgaste.</p></section><div id="upgrades-list" class="flex flex-col gap-2"></div>
+            <section class="factory-panel"><div class="factory-kicker">VEHICLE FACTORY / SETUP</div><div id="factory-current" class="factory-current"></div><label class="factory-part"><span>Preset rápido</span><select id="factory-preset"><option value="custom" disabled>Personalizado</option><option value="stock">Estándar</option><option value="sprint">Sprint</option><option value="rally">Rally</option><option value="mud">Barro</option><option value="snow">Nieve</option></select></label><div id="factory-parts"></div><div class="factory-kicker">TELEMETRÍA ESTIMADA</div><div id="factory-stats" class="factory-stats"></div><div class="factory-kicker">AGARRE RELATIVO DEL REGLAJE</div><div id="factory-grip" class="factory-stats"></div><p class="factory-note">100% = reglaje estándar en esa superficie. Las condiciones meteorológicas y el vehículo también influyen. Los reglajes son gratuitos; las mejoras de nivel pertenecen a cada coche.</p><div class="factory-kicker">CARROCERÍA GLB LOCAL</div><div id="body-status" class="factory-note" aria-live="polite"></div><input id="body-file" type="file" accept=".glb,model/gltf-binary" class="factory-file"><button id="body-remove" class="arcade-btn-secondary px-2 py-1 text-xs rounded">Restaurar carrocería procedural</button><p class="factory-note">GLB 2.0 estático, sin ruedas, +X hacia delante, +Y arriba. Máx. 20 MB. Se guarda en este navegador; no se incluye en el JSON de partida.</p></section>
+          </div>
+        </div>
+
+        <div class="flex justify-between items-center pt-3 border-t border-slate-700">
+          <div class="flex flex-wrap gap-2 items-center"><button id="btn-save-export" class="arcade-btn-secondary px-2 py-1 text-xs">Exportar partida</button><button id="btn-save-import" class="arcade-btn-secondary px-2 py-1 text-xs">Importar partida</button><input id="save-import-file" type="file" accept="application/json,.json" hidden><button id="btn-garage-reset" class="text-xs text-slate-400 hover:text-red-400 underline">Reiniciar Progreso Guardado</button></div>
+          <button id="btn-close-garage" class="arcade-btn px-6 py-2.5 rounded-xl font-arcade text-sm font-bold text-white">
+            ✔ GUARDAR Y VOLVER
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VISUAL TRACK EDITOR OVERLAY -->
+    <div id="menu-editor" class="hidden absolute inset-0 z-30 pointer-events-none flex flex-col justify-between p-3">
+      <div class="pointer-events-auto arcade-panel p-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="font-arcade text-sm sm:text-base font-black text-amber-400">🛠️ EDITOR DE CIRCUITOS</span>
+          <input id="editor-track-name" type="text" value="Mi Circuito Custom" maxlength="22"
+            class="bg-slate-900 border border-slate-600 rounded-lg px-2.5 py-1 text-xs font-bold text-white focus:outline-none focus:border-orange-500" />
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <button data-tool="dirt" class="ed-tool arcade-btn px-2.5 py-1.5 rounded-lg font-bold">🟫 Tierra</button>
+          <button data-tool="mud" class="ed-tool arcade-btn-secondary px-2.5 py-1.5 rounded-lg font-bold">💧 Barro</button>
+          <button data-tool="ice" class="ed-tool arcade-btn-secondary px-2.5 py-1.5 rounded-lg font-bold">❄️ Hielo</button>
+          <button data-tool="asphalt" class="ed-tool arcade-btn-secondary px-2.5 py-1.5 rounded-lg font-bold">🛣️ Asfalto</button>
+          <button data-tool="raise" class="ed-tool arcade-btn-secondary px-2.5 py-1.5 rounded-lg font-bold">⛰️ Elevar</button>
+          <button data-tool="lower" class="ed-tool arcade-btn-secondary px-2.5 py-1.5 rounded-lg font-bold">🕳️ Hundir</button>
+          <button data-tool="ramp" class="ed-tool arcade-btn-secondary px-2.5 py-1.5 rounded-lg font-bold">📐 Rampa</button>
+          <button data-tool="hill" class="ed-tool arcade-btn-secondary px-2.5 py-1.5 rounded-lg font-bold">Colina</button>
+          <button data-tool="bridge" class="ed-tool arcade-btn-secondary px-2.5 py-1.5 rounded-lg font-bold">PUENTE</button><button data-tool="branch" class="ed-tool arcade-btn-secondary px-2.5 py-1.5 rounded-lg font-bold">BIFURCAR</button><button data-tool="crate" class="ed-tool arcade-btn-secondary px-2.5 py-1.5 rounded-lg font-bold">Caja rompible</button>
+          <button data-tool="obstacle" class="ed-tool arcade-btn-secondary px-2.5 py-1.5 rounded-lg font-bold">🚧 Obstáculo</button>
+          <button data-tool="waypoint" class="ed-tool arcade-btn-secondary px-2.5 py-1.5 rounded-lg font-bold">🚩 Nodo IA/CP</button><button data-tool="move" class="ed-tool arcade-btn-secondary px-2.5 py-1.5 rounded-lg font-bold">MOVER NODO</button><button data-tool="delete" class="ed-tool arcade-btn-secondary px-2.5 py-1.5 rounded-lg font-bold">BORRAR</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-editor-undo" class="arcade-btn-secondary px-3 py-1.5 rounded-lg text-xs">Deshacer</button><button id="btn-editor-redo" class="arcade-btn-secondary px-3 py-1.5 rounded-lg text-xs">Rehacer</button><button id="btn-editor-export" class="arcade-btn-secondary px-3 py-1.5 rounded-lg text-xs">JSON</button><button id="btn-editor-import" class="arcade-btn-secondary px-3 py-1.5 rounded-lg text-xs">Importar</button><input id="editor-file" type="file" accept=".json,application/json" hidden><button id="btn-editor-clear" class="arcade-btn-secondary px-3 py-1.5 rounded-lg text-xs font-bold text-red-300">Limpiar</button>
+          <button id="btn-editor-save" class="arcade-btn-blue px-3 py-1.5 rounded-lg text-xs font-bold text-white">💾 Guardar</button>
+          <button id="btn-editor-test" class="arcade-btn-green px-3 py-1.5 rounded-lg text-xs font-bold text-white">▶ Probar</button>
+          <button id="btn-editor-exit" class="arcade-btn-secondary px-3 py-1.5 rounded-lg text-xs font-bold text-slate-200">✖ Salir</button>
+        </div>
+      </div>
+
+      <div class="pointer-events-auto self-center bg-slate-950/90 p-2 rounded text-xs flex items-center gap-2">Anchura <input id="editor-width" type="range" min="5" max="12" step="0.25" value="8"/> Radio <input id="editor-radius" type="range" min="1" max="5" step="0.5" value="3"/> Intensidad <input id="editor-strength" type="range" min="0.2" max="1.5" step="0.1" value="0.7"/></div>
+<div id="editor-hint" class="pointer-events-auto self-center bg-slate-950/85 border border-slate-700 px-4 py-1.5 rounded-full text-xs text-slate-200">
+        Haz clic sobre la maqueta 3D para editar el terreno o colocar nodos. Mínimo 5 nodos en circuito cerrado.
+      </div>
+    </div>
+
+    <!-- PAUSE MODAL -->
+    <div id="modal-pause" class="hidden absolute inset-0 z-40 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm">
+      <div class="arcade-panel p-6 w-80 flex flex-col gap-3 text-center">
+        <h2 class="font-arcade text-2xl font-black text-yellow-400">JUEGO EN PAUSA</h2>
+        <button id="btn-resume" class="arcade-btn-green py-2.5 rounded-xl font-arcade text-sm font-bold text-white">▶ CONTINUAR</button>
+        <button id="btn-restart-race" class="arcade-btn py-2.5 rounded-xl font-arcade text-sm font-bold text-white">↻ REINICIAR CARRERA</button>
+        <button id="btn-pause-lighting" hidden data-dev-only class="arcade-btn-secondary py-2.5 font-bold text-sm">LABORATORIO DE LUZ</button><button id="btn-pause-settings" class="arcade-btn-secondary py-2.5 font-bold text-sm">AJUSTES</button>
+        <button id="btn-race-report" class="arcade-btn-secondary py-2.5 font-bold text-xs" type="button" title="Guardar un informe local de los últimos segundos de carrera">EXPORTAR INFORME DE INCIDENCIA</button>
+        <button id="btn-quit-menu" class="arcade-btn-secondary py-2.5 rounded-xl font-arcade text-sm font-bold text-slate-200">🏠 MENÚ PRINCIPAL</button>
+      </div>
+    </div>
+
+    <div id="replay-controls" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-40 bg-slate-950/90 p-3 rounded-lg border border-amber-500 flex items-center gap-2 text-xs">
+      <button id="replay-pause" class="arcade-btn-secondary px-3 py-2">PAUSA</button><button id="replay-speed" class="arcade-btn-secondary px-3 py-2">1×</button><button id="replay-camera" class="arcade-btn-secondary px-3 py-2">CÁMARA</button><input id="replay-scrub" aria-label="Posición en la repetición" type="range" min="0" max="1000" value="0" style="width:140px"/><span id="replay-time">0:00</span><button id="replay-exit" class="arcade-btn px-3 py-2">SALIR</button>
+    </div>
+    <!-- POST-RACE PODIUM & RESULTS MODAL -->
+    <div id="modal-results" class="hidden absolute inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+      <div class="arcade-panel w-full max-w-xl p-4 flex flex-col gap-2 max-h-[96%] overflow-y-auto">
+        <div class="text-center border-b border-slate-700 pb-3">
+          <div id="results-subtitle" class="text-xs font-bold uppercase tracking-widest text-orange-400">RESULTADOS OFICIALES</div>
+          <h2 id="results-title" class="font-arcade text-2xl sm:text-3xl font-black text-yellow-400">¡CARRERA FINALIZADA!</h2>
+        </div>
+
+        <div id="results-podium" class="podium-preview" hidden></div><div id="tour-results" class="hidden tour-result"></div><div id="results-contracts" class="text-xs font-bold text-amber-300"></div>
+        <div id="results-wear" hidden class="text-xs font-bold text-cyan-300 bg-slate-900 rounded p-2"></div><div id="results-table" role="list" aria-label="Clasificación final" class="flex flex-col gap-2"></div>
+        <div class="text-xs text-slate-400" id="results-rivals"></div>
+        <div id="results-highlights" class="flex flex-wrap gap-1"></div>
+
+        <div id="results-championship-box" class="hidden bg-slate-900/90 border border-yellow-500/40 rounded-xl p-3 text-xs">
+          <div class="font-arcade font-bold text-yellow-400 mb-1">CLASIFICACIÓN DEL CAMPEONATO</div>
+          <div id="results-champ-standings" class="grid grid-cols-2 gap-1 text-slate-200"></div>
+        </div>
+
+        <div class="flex flex-wrap justify-between gap-2 pt-2">
+          <button id="btn-results-replay" class="arcade-btn-secondary px-3 py-2 rounded text-xs font-bold">REPETICIÓN</button><button id="btn-results-garage" class="arcade-btn-blue px-4 py-2.5 rounded-xl font-arcade text-xs font-bold text-white">
+            🔧 IR AL TALLER
+          </button>
+          <div class="flex gap-2">
+            <button id="btn-results-menu" class="arcade-btn-secondary px-4 py-2.5 rounded-xl font-arcade text-xs font-bold text-slate-200">
+              MENÚ
+            </button>
+            <button id="btn-results-next" class="arcade-btn-green px-5 py-2.5 rounded-xl font-arcade text-xs sm:text-sm font-black text-white">
+              SIGUIENTE ▶
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
